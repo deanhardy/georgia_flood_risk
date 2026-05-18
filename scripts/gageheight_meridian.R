@@ -16,8 +16,8 @@ datadir <- "/Users/dhardy/Dropbox/r_data/georgia_flood_risk"
 siteNo <- "022035975"
 pCode <- "00065" ## gage height data
 statCode <- "00021" ## tidal high-high values
-start.date <- "2007-10-01" ## earliest available date
-end.date <- "2023-12-31"
+start.date <- "2025-07-01" ## earliest available date
+end.date <- "2026-05-14"
 
 df <- readNWISdv(siteNumbers = siteNo,
                  parameterCd = pCode,
@@ -68,11 +68,11 @@ df <- mutate(df, height = height + 4.18) %>%
 # lims <- as.POSIXct(strptime(c("2011-01-01 03:00","2011-01-01 16:00"), format = "%Y-%m-%d %H:%M"))    
 fnt <- 10 ## figure text size
 ant.fnt <- 6 ## annotation text size
-A <- 1## convert to meters/feet
+A <- 1 ## convert to meters/feet
 
 ## working on counting number floods since 2015 and calculating percentage
-fld <- df %>% filter(height >= 10.2) %>%
-  mutate(group = ifelse(datetime > '2015-10-01', 'recent', 'older'))
+fld <- df %>% filter(height >= 9.7) %>%
+  mutate(group = ifelse(datetime > '2025-07-01', 'recent', 'older'))
 
 ## calc percent floods
 pct <- fld %>% group_by(group) %>% summarise(n = n()) %>%
@@ -85,7 +85,7 @@ fig <- ggplot(filter(df, type == 'high'), aes(datetime, height*A)) +
              data = filter(df, type == 'high' & height >= 11.2),
              size = 2, pch = 17, inherit.aes = TRUE) +
   geom_point(mapping = aes(datetime, height*A, col = 'red'),
-             data = filter(df, type == 'high' & height >= 10.2),
+             data = filter(df, type == 'high' & height >= 9.7),
              size = 0.8, pch = 10, inherit.aes = TRUE) +
   geom_smooth(method = lm, col = 'black', size = 0.5) + 
   # geom_vline(xintercept = as.POSIXct('2016-10-07 12:00', format = "%Y-%m-%d %H:%M"), linetype = 'dashed') + 
