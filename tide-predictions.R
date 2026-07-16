@@ -19,7 +19,7 @@ siteNo <- "USGS-022035975"
 pCode <- "00065" ## gage height data in meters
 statCode <- "00021" ## tidal high-high values
 start.date <- "2026-01-01" ## earliest available date
-end.date <- "2026-05-17"
+end.date <- "2026-12-31"
 
 ob <- 
   read_waterdata_daily(
@@ -47,16 +47,20 @@ pr <- read_tsv(paste0(datadir, '/data/8675245_annual2026_local.txt'), skip = 19,
 pr %>% filter(height >= 8.5) %>%
   summarise(n = n())
 
-df <- rbind(ob, pr)
+df <- rbind(ob, pr) %>%
+  mutate(quarter = if_else(date <'2026-04-01', 'first',
+                           if_else(date < '2026-07-01' & date > '2026-03-31', 'second',
+                                   if_else(date < '2026-10-01' & date > '2026-06-30', 'third', 'fourth'))))
 
-fig <- ggplot(df, aes(date, height, color = type)) + 
+fig <- ggplot(filter(df, quarter == 'fourth'), aes(date, height, color = type)) + 
   geom_point() + 
   labs(x = 'Month', y = 'Tidal Height (ft MLLW)') + 
   ggtitle('2026 Tides at Hudson Creek, Meridian Landing') + 
-  scale_x_date(date_breaks = 'months', date_labels = '%m') + 
+  scale_x_date(date_breaks = 'weeks', date_labels = '%m/%d',
+               date_minor_breaks = 'days') + 
   scale_y_continuous(breaks = seq(5,10,1)) + 
   theme_bw(base_size = 13) + 
-  theme(legend.position = c(0.92,0.13)) 
+  theme(legend.position = c(0.92,0.13))
 fig
 
 png(file.path(datadir, 'figures/flood_patrol.png'), res = 150, unit = 'in',
