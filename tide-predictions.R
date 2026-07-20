@@ -52,18 +52,18 @@ df <- rbind(ob, pr) %>%
                            if_else(date < '2026-07-01' & date > '2026-03-31', 'second',
                                    if_else(date < '2026-10-01' & date > '2026-06-30', 'third', 'fourth'))))
 
-fig <- ggplot(filter(df, quarter == 'fourth'), aes(date, height, color = type)) + 
+fig <- ggplot(filter(df, quarter == 'second'), aes(date, height, color = type)) + 
   geom_point() + 
   labs(x = 'Month', y = 'Tidal Height (ft MLLW)') + 
   ggtitle('2026 Tides at Hudson Creek, Meridian Landing') + 
   scale_x_date(date_breaks = 'weeks', date_labels = '%m/%d',
                date_minor_breaks = 'days') + 
-  scale_y_continuous(breaks = seq(5,10,1)) + 
+  scale_y_continuous(breaks = seq(5,10,0.1)) + 
   theme_bw(base_size = 13) + 
   theme(legend.position = c(0.92,0.13))
 fig
 
-png(file.path(datadir, 'figures/flood_patrol.png'), res = 150, unit = 'in',
+png(file.path(datadir, 'figures/2026tides-second-quarter.png'), res = 150, unit = 'in',
     width = 9, height = 6)
 fig
 dev.off()
