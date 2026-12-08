@@ -6,7 +6,7 @@ library(dataRetrieval) ## https://cran.r-project.org/web/packages/dataRetrieval/
 ##library(timeSeries)
 
 ## set data directory
-datadir <- "/Users/dhardy/Dropbox/r_data/georgia_flood_risk"
+datadir <- '/Users/dhardy/Library/CloudStorage/OneDrive-UniversityofSouthCarolina/r_data/sapelo/water-level/'
 
 ####################################################
 ## adding automated download process for USGS data 
@@ -16,8 +16,8 @@ datadir <- "/Users/dhardy/Dropbox/r_data/georgia_flood_risk"
 siteNo <- "022035975"
 pCode <- "00065" ## gage height data
 statCode <- "00021" ## tidal high-high values
-start.date <- "2025-07-01" ## earliest available date
-end.date <- "2026-05-14"
+start.date <- "2007-10-01" ## earliest available date
+end.date <- "2026-11-30"
 
 df <- readNWISdv(siteNumbers = siteNo,
                  parameterCd = pCode,
@@ -77,7 +77,7 @@ fld <- df %>% filter(height >= 9.7) %>%
 ## calc percent floods
 pct <- fld %>% group_by(group) %>% summarise(n = n()) %>%
   mutate(percent = n/sum(n))
-
+pct
 
 fig <- ggplot(filter(df, type == 'high'), aes(datetime, height*A)) +
   geom_point(pch=19, size = 0.1, color = 'grey') + 
@@ -87,13 +87,13 @@ fig <- ggplot(filter(df, type == 'high'), aes(datetime, height*A)) +
   geom_point(mapping = aes(datetime, height*A, col = 'red'),
              data = filter(df, type == 'high' & height >= 9.7),
              size = 0.8, pch = 10, inherit.aes = TRUE) +
-  geom_smooth(method = lm, col = 'black', size = 0.5) + 
+  geom_smooth(method = lm, col = 'black', linewidth = 0.5) + 
   # geom_vline(xintercept = as.POSIXct('2016-10-07 12:00', format = "%Y-%m-%d %H:%M"), linetype = 'dashed') + 
   geom_hline(yintercept = 9.7*A, color = 'black', linetype = 'dashed') + ## 9.7 feet is action stage at Meridian
   geom_hline(yintercept = 10.2*A, color = 'black', linetype = 'dashed', lwd = 0.5) + ## 10.2 feet is flood stage at Meridian
   # geom_hline(yintercept = 10.7*A, color = 'black', linetype = 'dashed') + ## 10.7 feet is moderate flood stage at Meridian
   geom_hline(yintercept = 11.2*A, color = 'black', linetype = 'dashed', lwd = 0.5) + ## 11.2 feet is major flood stage at Meridian
-  scale_x_datetime(date_breaks = "2 year", date_minor_breaks = '1 year', date_labels = "%Y", 
+  scale_x_datetime(date_breaks = "1 year", date_minor_breaks = '1 year', date_labels = "%y", 
                    limits = c(df$datetime[1], last(df$datetime)), expand = c(0.0, 0.0)) + 
   scale_y_continuous(breaks = seq(4,14,1),
                      labels = seq(4,14,1),
@@ -188,16 +188,16 @@ ext <- ggplot(df4, aes(x, y, label = y)) +
   # guides(color = guide_legend("Model Type")) + 
   geom_label() + 
   # geom_text(size = 10) + 
-  scale_x_continuous(breaks = seq(2007, 2024, 2), minor_breaks = seq(2007,2024,1), limits = c(2007, 2024)) + 
+  scale_x_continuous(breaks = seq(2007, 2027, 2), minor_breaks = seq(2007,2027,1), limits = c(2007, 2027)) + 
   scale_y_continuous(breaks = seq(0,30,5)) + 
   theme_bw(base_size = 12) + 
   labs(x = 'Year', y = 'Action Stage Events (#)')
 ext
 
-tiff(file.path(datadir, 'figures/meridian_landing_flood_stage.tiff'), res = 300, unit = 'in',
-    width = 6.5, height = 4, compression = 'lzw')
-ext
-dev.off()
+# tiff(file.path(datadir, 'figures/meridian_landing_flood_stage.tiff'), res = 300, unit = 'in',
+#     width = 6.5, height = 4, compression = 'lzw')
+# ext
+# dev.off()
 
 png(file.path(datadir, 'figures/meridian_landing_action_stage_slide.png'), res = 150, unit = 'in',
     width = 13.33, height = 7)
